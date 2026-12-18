@@ -32,10 +32,13 @@ onmessage = async ({ data }) => {
     cv.approxPolyDP(edge, poly, 0.035 * per, true);
     const round = (4 * Math.PI * area) / per ** 2,
       fill = area / (r.width * r.height);
+    const sides = poly.rows;
+    for (const object of [edge, poly, hier, contours, mask, src])
+      object.delete();
     postMessage(
-      poly.rows === 4 && fill > 0.78
+      sides === 4 && fill > 0.78
         ? "Box"
-        : round > 0.74 && poly.rows >= 6
+        : round > 0.74 && sides >= 6
           ? "Oval"
           : "",
     );

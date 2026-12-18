@@ -10,7 +10,7 @@ with sync_playwright() as w:
     })}}""")
     p.goto('http://localhost:4173')
     p.click('#cam')
-    p.wait_for_function('lat.length>5')
+    p.locator('#stats', has_text='Worker').wait_for()
     print(platform.machine(),b.version,p.evaluate("document.querySelector('video').videoWidth+'x'+document.querySelector('video').videoHeight"))
     p.evaluate('lat=[];deltas=[]')
     for duration in [60,540]:

@@ -20,7 +20,7 @@ def export(page, name):
 
 
 def studio(p):
-    p.wait_for_function("document.fonts.status==='loaded'")
+    p.evaluate("document.fonts.ready")
     p.screenshot(path=DOCS / "studio.png")
     assert not p.evaluate("window.cameraCalls")
     button(p, "Add page")
@@ -66,6 +66,17 @@ def studio(p):
     for key in ["Enter","ArrowRight","ArrowDown","Enter"]:
         p.keyboard.press(key)
     assert json.loads(export(p, "Project JSON"))["pages"][2]["base"][-1]["type"] == "Pen"
+    button(p, "Boards")
+    p.set_input_files("#file",str(DOCS / "studio.png"))
+    expect(p.locator("#count")).to_have_text("4 / 4")
+    expect(p.locator("#saved")).to_have_text("Saved locally")
+    p.reload()
+    expect(p.locator("#count")).to_have_text("4 / 4")
+    assert b"data:image/png;base64," in export(p,"SVG")
+    p.evaluate("""()=>{window.print=()=>{window.printSize=document.querySelector('#print').width}}""")
+    button(p,"Export")
+    button(p,"Print / PDF")
+    assert p.evaluate("window.printSize")==2400
     button(p, "Motion Lab")
     button(p, "Five targets")
     for x,y in [(240,220),(590,130),(950,290),(740,565),(320,600)]:
@@ -127,6 +138,9 @@ with sync_playwright() as w:
         p.wait_for_timeout(500)
         assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
         p.screenshot(path=DOCS / f"layout-{width}.png",full_page=True)
+    p.evaluate("()=>{IDBObjectStore.prototype.put=()=>{throw new DOMException('test','QuotaExceededError')}}")
+    p.locator('[title="Add page"]').tap()
+    expect(p.locator("#saved")).to_have_text("Save failed")
     assert not errors, errors
     assert all(method=="GET" and url.startswith(URL+"/") for method,url in requests),requests
     print("Touch layouts and local-only requests passed")

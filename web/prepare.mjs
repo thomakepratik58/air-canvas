@@ -19,7 +19,8 @@ for (const name of [
   "idb-keyval",
   "@techstark/opencv-js",
 ]) {
-  const path = "node_modules/" + name + "/LICENSE";
+  const path =
+    "node_modules/" + name + (name === "idb-keyval" ? "/LICENCE" : "/LICENSE");
   if (existsSync(path))
     cpSync(path, root + name.split("/").at(-1) + "-LICENSE.txt");
 }

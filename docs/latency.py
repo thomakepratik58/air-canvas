@@ -1,6 +1,6 @@
 """Controlled 60 s run on the sample with the repository demo as video."""
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 with sync_playwright() as w:
     b = w.chromium.launch(executable_path="/usr/bin/chromium",args=["--enable-unsafe-swiftshader"])
@@ -35,7 +35,7 @@ with sync_playwright() as w:
         tick();navigator.mediaDevices.getUserMedia=async()=>c.captureStream(24)
     }""")
     p.click("#cam")
-    p.wait_for_function("times.length>4")
+    expect(p.locator("#stats")).to_contain_text("Worker",timeout=15000)
     p.evaluate('times=[];frames=0;detected=0;ink=[]')
     p.wait_for_timeout(60000)
     print(b.version,p.evaluate("""()=>{
