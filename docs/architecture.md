@@ -1,0 +1,1 @@
+Original main.py opens camera zero and composites raster ink. Preserve it. Replace web/app.js synchronous inference with local frame → worker → gesture state → vector commands → Canvas and IndexedDB. Keep high frequency events outside component reconciliation using strict TypeScript and native controls.
