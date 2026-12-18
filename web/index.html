@@ -1,14 +1,114 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AirCanvas — Motion Lab</title></head>
-<body><header><strong><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#ff6035"/><path d="M6 23L14 9 19 23 25 12 28 23" fill="none" stroke="#181915" stroke-width="3.5" stroke-linejoin="round"/></svg>AirCanvas</strong>
-<nav id="modes"></nav><div class="actions"><button id="help" aria-label="Help"><i data-lucide="circle-question-mark"></i></button><button id="cam"><i data-lucide="video"></i><span>Start camera</span></button></div></header>
-<main><div id="bar"><input aria-label="Board name" id="name" maxlength="60" value="Sunset Ridge"><small id="saved" role="status">Local only</small><div id="commands"></div></div>
-<section id="stage"><canvas tabindex="0" aria-label="Drawing surface. Arrow keys move, Enter toggles drawing."></canvas><div id="tools"></div><div id="zoom"></div><div id="pages"></div><div id="notice" role="status"></div><div id="suggest"></div></section>
-<aside><div id="panel"></div>
-<article><h3>Hand tracking <i data-lucide="hand"></i></h3>
-<video muted playsinline hidden></video><div id="status" role="status">Camera off</div><p id="stats">Video stays on this device.</p>
-<div id="settings" hidden><button id="pause">Pause</button><button id="preview">Preview</button><button id="cal">Calibrate</button><button id="reset">Reset</button>
-<label>Pinch threshold<input type="range" id="threshold" min=".12" max=".55" step=".01" value=".32"></label>
-<label>Hand<select id="hand"><option>Either</option><option>Left</option><option>Right</option></select></label></div></article>
-<div id="extra"></div></aside></main>
-<dialog><form method="dialog"><button style="float:right">Close</button></form><div id="sheet"></div></dialog>
-<div id="cursor" hidden></div><script type="module" src="/main.ts"></script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>AirCanvas — Motion Lab</title>
+  </head>
+  <body>
+    <header>
+      <strong
+        ><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+          <rect width="34" height="34" rx="10" fill="#ff6035" />
+          <path
+            d="M6 23L14 9 19 23 25 12 28 23"
+            fill="none"
+            stroke="#181915"
+            stroke-width="3.5"
+            stroke-linejoin="round"
+          /></svg
+        >AirCanvas</strong
+      >
+      <nav id="modes"></nav>
+      <div class="actions">
+        <button
+          id="fold"
+          aria-label="Toggle inspector"
+          title="Toggle inspector"
+          aria-expanded="true"
+        >
+          <svg
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+          >
+            <rect x="1" y="2" width="16" height="14" rx="2" />
+            <path d="M11 2v14" />
+          </svg></button
+        ><button id="help" aria-label="Help">
+          <i data-lucide="circle-question-mark"></i></button
+        ><button id="cam">
+          <i data-lucide="video"></i><span>Start camera</span>
+        </button>
+      </div>
+    </header>
+    <main>
+      <div id="bar">
+        <input
+          aria-label="Board name"
+          id="name"
+          maxlength="60"
+          value="Sunset Ridge"
+        /><small id="saved" role="status">Local only</small>
+        <div id="commands"></div>
+      </div>
+      <section id="stage">
+        <canvas
+          tabindex="0"
+          aria-label="Drawing surface. Arrow keys move, Enter toggles drawing."
+        ></canvas>
+        <div id="tools"></div>
+        <div id="zoom"></div>
+        <div id="pages"></div>
+        <div id="cleanControls">
+          <button id="leave">Exit clean view</button
+          ><button id="hold">Pause / resume</button>
+        </div>
+        <div id="notice" role="status"></div>
+        <div id="suggest"></div>
+      </section>
+      <aside>
+        <div id="panel"></div>
+        <article>
+          <h3>Hand tracking <i data-lucide="hand"></i></h3>
+          <video muted playsinline hidden></video>
+          <div id="status" role="status">Camera off</div>
+          <p id="stats">Video stays on this device.</p>
+          <div id="settings" hidden>
+            <button id="pause">Pause</button
+            ><button id="preview">Preview</button
+            ><button id="cal">Calibrate</button
+            ><button id="center">Recenter</button
+            ><button id="reset">Reset</button>
+            <label
+              >Pinch threshold<input
+                type="range"
+                id="threshold"
+                min=".12"
+                max=".55"
+                step=".01"
+                value=".32"
+            /></label>
+            <label
+              >Hand<select id="hand">
+                <option>Either</option>
+                <option>Left</option>
+                <option>Right</option>
+              </select></label
+            >
+          </div>
+        </article>
+        <div id="extra"></div>
+      </aside>
+    </main>
+    <dialog>
+      <form method="dialog"><button style="float: right">Close</button></form>
+      <div id="sheet"></div>
+    </dialog>
+    <div id="cursor" hidden></div>
+    <script type="module" src="/main.ts"></script>
+  </body>
+</html>
