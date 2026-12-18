@@ -215,3 +215,18 @@ python main.py
 Have fun creating! 
 
 ---
+
+## Browser webcam mode
+
+With Node.js 20+ and npm, run these commands from the repository root.
+
+```sh
+cd web
+npm ci
+npm start
+```
+
+Open http://localhost:5173 on the same computer or use an HTTPS preview
+in a separate tab. The server listens on all interfaces. Use a trusted network.
+Click **Start camera** and allow camera access. Video frames stay in your browser.
+Point to hover and pinch to draw. Open your palm to pause. Stop camera releases video.
