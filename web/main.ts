@@ -1,4 +1,5 @@
 import './style.css'
+import {lab} from './lab'
 import {createIcons,Video,CircleQuestionMark,Hand,Pencil,Eraser,MousePointer2,Highlighter,Type,MoveUpRight,Undo2,Redo2,Plus,Minus,ChevronLeft,ChevronRight,Copy,Trash2,FolderOpen,Download,Maximize,PenTool,Presentation,AudioLines,Scan,Square,Dot,GitBranch} from 'lucide'
 import {btn,el,input,note} from './ui'
 import {camera} from './camera'
@@ -29,10 +30,13 @@ function historyMove(a:Board[],b:Board[]){if(!a.length)return;b.push(board);boar
 function refresh(){input('name').value=board.name;last=active=selected=source=proposal=undefined;el('suggest').replaceChildren();draw()}
 function load(b:Board){clearTimeout(timer);board=b;past.length=future.length=0;refresh();dialog.close();dirty()}
 input('name').oninput=()=>{board.name=input('name').value;dirty()}
+const loom=lab(draw)
+let replay=-1,playTimer=0
 function artwork(c:CanvasRenderingContext2D){
+ if(mode==='Motion Lab'){loom.paint(c);return}
  c.save();c.beginPath();c.rect(0,0,1200,800);c.clip()
  const items=all();attach(items)
- for(const o of items)paint(c,o,draw)
+ for(const o of replay<0?items:items.slice(0,replay))paint(c,o,draw)
  c.restore()
 }
 function draw(){
@@ -76,10 +80,11 @@ function action(k:string,pos:P){
  const r=canvas.getBoundingClientRect()
  let p={x:(pos.x-r.left-ox)/scale,y:(pos.y-r.top-oy)/scale}
  if(input('grid')?.checked&&tool!=='Pan')p={x:Math.round(p.x/20)*20,y:Math.round(p.y/20)*20}
+ if(mode==='Motion Lab'){loom.update(k,p);return}
  if(tool==='Laser'){laser=k==='end'?undefined:p;draw();return}
  if(k==='end'){last=active=undefined;dirty();draw();return}
  if(k==='hover')return
- if(k==='start'){
+ if(k==='start'){stopReplay();
  if(tool!=='Pan'&&(p.x<0||p.y<0||p.x>1200||p.y>800))return
  last=p;select()
  if(tool==='Pan')return
@@ -109,7 +114,7 @@ function action(k:string,pos:P){
 }
 let pointer:number|undefined
 canvas.onpointerdown=e=>{if(pointer!==undefined)return;keyboard=undefined;pointer=e.pointerId;canvas.setPointerCapture(pointer);action('start',e)}
-canvas.onpointermove=e=>{if(e.pointerId===pointer||tool==='Laser')action('move',e)}
+canvas.onpointermove=e=>{if(e.pointerId===pointer||tool==='Laser'||mode==='Motion Lab')action('move',e)}
 canvas.onlostpointercapture=e=>{pointer=undefined;action('end',e)}
 canvas.onpointerleave=()=>{laser=undefined;draw()}
 const suspend=camera((k,p)=>{if(pointer===undefined)action(k,p)})
@@ -149,6 +154,7 @@ function png(opaque:boolean){
  artwork(c);out.toBlob(b=>b&&download(b,'png'))
 }
 function exportsMenu(){
+ if(mode==='Motion Lab')return png(true)
  show('Export board','<p>Current page with annotations. JSON includes all pages. Camera and controls are excluded.</p>')
  btn('sheet','PNG',()=>png(true));btn('sheet','Transparent PNG',()=>png(false))
  btn('sheet','SVG',()=>download(new Blob([svg(all())],{type:'image/svg+xml'}),'svg'))
@@ -182,8 +188,9 @@ async function library(){
  }
  }catch{note('Local library unavailable')}
 }
+function stopReplay(){clearInterval(playTimer);replay=-1}
 function setup(next:string){
- mode=next;document.body.dataset.mode=mode
+ loom.stop();stopReplay();mode=next;document.body.dataset.mode=mode
  for(const button of el('modes').querySelectorAll('button'))button.classList.toggle('on',button.title===mode)
  el('panel').innerHTML='<article><h3 id="tool"></h3><div id="brush"><svg viewBox="0 0 220 62"><path d="M18 40 Q75 -5 97 31 T201 21" fill="none" stroke-linecap="round"/></svg></div><label>Size <input id="size" type="range" min="1" max="28" value="'+width+'"><output id="px"></output></label><div id="palette"></div><label>Smoothing<select id="smooth"><option value=".8">Light</option><option selected value=".45">Balanced</option><option value=".22">Steady</option></select></label><label>Snap to grid<input id="grid" type="checkbox"></label><div id="edit"></div></article>'
  el('tools').replaceChildren();el('extra').replaceChildren()
@@ -200,6 +207,12 @@ function setup(next:string){
  }
  input('size').oninput=()=>{width=+input('size').value;brush()};brush()
  input('grid').onchange=draw
+ if(mode==='Motion Lab'){
+ el('tools').replaceChildren();refresh();loom.begin()
+ el('extra').innerHTML='<article><h3>Sketch challenge</h3><p>Draw a bicycle using two circles and five lines.</p><div id="challenge"></div></article>'
+ btn('challenge','Start on a new page',()=>{setup('Studio');addPage();note('Bicycle · two circles and five lines');btn('edit','Review sketch',()=>show('Check your bike','<p>Are the wheels aligned? Does the frame connect both hubs? Can someone else recognize it?</p>'))})
+ icons();return
+ }
  if(mode==='Studio'){
  btn('edit','Sketch to Structure',convert)
  btn('edit','Shrink',()=>resize(.85));btn('edit','Grow',()=>resize(1.15))
@@ -211,10 +224,14 @@ function setup(next:string){
  document.querySelector('video')!.hidden=true
  }
  el('extra').innerHTML='<article><h3>Quick guide</h3><p>Point to hover. Pinch to draw. Open your palm to pause.</p><button id="new">New board</button></article>'
+ btn('extra','Replay page',()=>{
+ stopReplay();select();replay=0
+ playTimer=window.setInterval(()=>{if(++replay>=all().length)stopReplay();draw()},Math.max(20,Math.min(350,7000/Math.max(1,all().length))))
+ })
  el('new').onclick=()=>load(blank())
  refresh();choose(Object.keys(tools)[mode==='Studio'?1:0]);icons()
 }
-for(const [name,icon] of [['Studio','pen-tool'],['Present','presentation']]){
+for(const [name,icon] of [['Studio','pen-tool'],['Present','presentation'],['Motion Lab','audio-lines']]){
  const b=btn('modes',name,()=>{suspend();setup(name)},icon);b.append(name)
 }
 btn('commands','Boards',library,'folder-open')

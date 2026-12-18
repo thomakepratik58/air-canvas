@@ -1,4 +1,4 @@
 - [x] Input
 - [x] Studio
-- [ ] Lab
+- [x] Lab
 - [ ] Release checks
